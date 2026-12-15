@@ -271,6 +271,21 @@ namespace FootballManagerEF.Tests.ViewModels
         }
 
         [Test]
+        public void ButtonViewModel_WhenEmailTeamsFailsNoSuccessMessageIsShown()
+        {
+            //Arrange
+            var mockMailerService = MockRepository.GenerateMock<IMailerService>();
+            var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, matchValidatorService, mockMailerService);
+            mockMailerService.Stub(x => x.SendTeams()).Return(Task.FromResult(false));
+
+            //Act
+            mockButtonViewModel.EmailTeamsCommand.Execute(null);
+
+            //Assert
+            mockMailerService.AssertWasNotCalled(x => x.SendOKToUser());
+        }
+
+        [Test]
         public void ButtonViewModel_WhenEmailTeamsIsClickedAndDataGridIsIncompleteSendErrorToUser()
         {
             //Arrange 
