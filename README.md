@@ -13,5 +13,7 @@ POCO
 Entity Framework (Database First)
 Seperation of Concerns
 Unit Testing
-Rhino Mocks
+Moq
 NCrunch
+
+The WPF application and its tests target .NET 10 on Windows. Build and run the test suite with `dotnet test FootballManagerEF.sln`.

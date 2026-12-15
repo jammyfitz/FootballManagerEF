@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Rhino.Mocks;
+using Moq;
 using FootballManagerEF.Interfaces;
 using FootballManagerEF.Models;
 using FootballManagerEF.Services;
@@ -23,7 +23,7 @@ namespace FootballManagerEF.Tests.ViewModels
         PlayerValidatorService playerValidatorService;
         PlayerMatchViewModel playerMatchViewModel;
 
-        [TestFixtureSetUp]
+        [OneTimeSetUp]
         public void Init()
         {
             fakeFootballRepo = new FootballRepository();
@@ -37,35 +37,34 @@ namespace FootballManagerEF.Tests.ViewModels
         public void PlayerViewModel_WhenUpdateButtonClickedAndDataGridIsValidSaveWasCalledOnFootballRepository()
         {
             //Arrange 
-            var mockFootballRepo = MockRepository.GenerateMock<IFootballRepository>();
-            var mockPlayerValidatorService = MockRepository.GenerateMock<IPlayerValidatorService>();
-            var mockPlayerMatchViewModel = MockRepository.GenerateMock<IPlayerMatchViewModel>();
-            var mockPlayerViewModel = new PlayerViewModel(mockFootballRepo, mockPlayerMatchViewModel, mockPlayerValidatorService);
+            var mockFootballRepo = new Mock<IFootballRepository>();
+            var mockPlayerValidatorService = new Mock<IPlayerValidatorService>();
+            var mockPlayerMatchViewModel = new Mock<IPlayerMatchViewModel>();
+            var mockPlayerViewModel = new PlayerViewModel(mockFootballRepo.Object, mockPlayerMatchViewModel.Object, mockPlayerValidatorService.Object);
             mockPlayerViewModel.Players = fakePlayerRepo.GetTenValidPlayers();
-            mockPlayerValidatorService.Stub(x => x.DataGridIsValid()).Return(true);
-            mockFootballRepo.Stub(x => x.Save());
+            mockPlayerValidatorService.Setup(x => x.DataGridIsValid()).Returns(true);
 
             //Act
             mockPlayerViewModel.UpdatePlayersCommand.Execute(null);
 
             //Assert
-            mockFootballRepo.AssertWasCalled(x => x.Save());
+            mockFootballRepo.Verify(x => x.Save(), Times.Once);
         }
 
         [Test]
         public void PlayerViewModel_WhenUpdateButtonClickedAndDataGridIsInvalidSendErrorToUserIsCalled()
         {
             //Arrange
-            var mockFootballRepo = MockRepository.GenerateMock<IFootballRepository>();
-            var mockPlayerValidatorService = MockRepository.GenerateMock<IPlayerValidatorService>();
-            var mockPlayerViewModel = new PlayerViewModel(mockFootballRepo, playerMatchViewModel, mockPlayerValidatorService);
-            mockPlayerValidatorService.Stub(x => x.DataGridIsValid()).Return(false);
+            var mockFootballRepo = new Mock<IFootballRepository>();
+            var mockPlayerValidatorService = new Mock<IPlayerValidatorService>();
+            var mockPlayerViewModel = new PlayerViewModel(mockFootballRepo.Object, playerMatchViewModel, mockPlayerValidatorService.Object);
+            mockPlayerValidatorService.Setup(x => x.DataGridIsValid()).Returns(false);
 
             //Act
             mockPlayerViewModel.UpdatePlayersCommand.Execute(null);
 
             //Assert
-            mockPlayerValidatorService.AssertWasCalled(x => x.SendErrorToUser());
+            mockPlayerValidatorService.Verify(x => x.SendErrorToUser(), Times.Once);
         }
 
         [Test]

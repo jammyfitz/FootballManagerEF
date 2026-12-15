@@ -3,7 +3,7 @@ using FootballManagerEF.Repositories;
 using FootballManagerEF.ViewModels;
 using NUnit.Framework;
 using System.Linq;
-using Rhino.Mocks;
+using Moq;
 using FootballManagerEF.Interfaces;
 using FootballManagerEF.Models;
 using FootballManagerEF.Services;
@@ -22,7 +22,7 @@ namespace FootballManagerEF.Tests.ViewModels
         ButtonViewModel buttonViewModel;
         MailerService mailerService;
 
-        [TestFixtureSetUp]
+        [OneTimeSetUp]
         public void Setup()
         {
             fakeFootballRepo = new FootballRepository();
@@ -55,47 +55,45 @@ namespace FootballManagerEF.Tests.ViewModels
         public void ButtonViewModel_WhenUpdateButtonClickedAndDataGridIsValidSaveWasCalledOnFootballRepository()
         {
             //Arrange 
-            var mockFootballRepo = MockRepository.GenerateMock<IFootballRepository>();
-            var mockButtonViewModel = new ButtonViewModel(mockFootballRepo, new PlayerMatchViewModel(mockFootballRepo), matchValidatorService, mailerService);
+            var mockFootballRepo = new Mock<IFootballRepository>();
+            var mockButtonViewModel = new ButtonViewModel(mockFootballRepo.Object, new PlayerMatchViewModel(mockFootballRepo.Object), matchValidatorService, mailerService);
             mockButtonViewModel.PlayerMatches = fakePlayerMatchRepo.GetTenPlayerMatches(1);
-            mockFootballRepo.Stub(x => x.Save());
 
             //Act
             mockButtonViewModel.UpdateCommand.Execute(null);
 
             //Assert
-            mockFootballRepo.AssertWasCalled(x => x.Save());
+            mockFootballRepo.Verify(x => x.Save(), Times.Once);
         }
 
         [Test]
         public void ButtonViewModel_WhenUpdateButtonClickedAndDataGridIsInvalidSendErrorToUserIsCalled()
         {
             //Arrange 
-            var mockMatchValidatorService = MockRepository.GenerateMock<IMatchValidatorService>();
-            var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, mockMatchValidatorService, mailerService);
-            mockMatchValidatorService.Stub(x => x.DataGridIsValid()).Return(false);
+            var mockMatchValidatorService = new Mock<IMatchValidatorService>();
+            var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, mockMatchValidatorService.Object, mailerService);
+            mockMatchValidatorService.Setup(x => x.DataGridIsValid()).Returns(false);
 
             //Act
             mockButtonViewModel.UpdateCommand.Execute(null);
 
             //Assert
-            mockMatchValidatorService.AssertWasCalled(x => x.SendErrorToUser());
+            mockMatchValidatorService.Verify(x => x.SendErrorToUser(), Times.Once);
         }
 
         [Test]
         public void ButtonViewModel_WhenUpdateButtonIsClickedAndGridRowHasPlayerAndNoTeamSaveWasCalledOnFootballRepository()
         {
             //Arrange
-            var mockFootballRepo = MockRepository.GenerateMock<IFootballRepository>();
-            var mockButtonViewModel = new ButtonViewModel(mockFootballRepo, new PlayerMatchViewModel(mockFootballRepo), matchValidatorService, mailerService);
+            var mockFootballRepo = new Mock<IFootballRepository>();
+            var mockButtonViewModel = new ButtonViewModel(mockFootballRepo.Object, new PlayerMatchViewModel(mockFootballRepo.Object), matchValidatorService, mailerService);
             matchValidatorService.PlayerMatches = fakePlayerMatchRepo.GetPlayerMatchesWithPlayerAndNoTeam();
-            mockFootballRepo.Stub(x => x.Save());
 
             //Act
             mockButtonViewModel.UpdateCommand.Execute(null);
 
             //Assert
-            mockFootballRepo.AssertWasCalled(x => x.Save());
+            mockFootballRepo.Verify(x => x.Save(), Times.Once);
         }
 
         [Test]
@@ -141,30 +139,30 @@ namespace FootballManagerEF.Tests.ViewModels
         public void ButtonViewModel_WhenEmailStatsIsClickedAndEmailHasBeenSentReturnOKToUser()
         {
             //Arrange 
-            var mockMailerService = MockRepository.GenerateMock<IMailerService>();
-            var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, matchValidatorService, mockMailerService);
-            mockMailerService.Stub(x => x.SendStats()).Return(Task.FromResult(true));
+            var mockMailerService = new Mock<IMailerService>();
+            var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, matchValidatorService, mockMailerService.Object);
+            mockMailerService.Setup(x => x.SendStats()).Returns(Task.FromResult(true));
 
             //Act
             mockButtonViewModel.EmailStatsCommand.Execute(null);
 
             //Assert
-            mockMailerService.AssertWasCalled(x => x.SendOKToUser());
+            mockMailerService.Verify(x => x.SendOKToUser(), Times.Once);
         }
 
         [Test]
         public void ButtonViewModel_WhenEmailStatsIsClickedAndEmailHasntBeenSentNoMessageToUser()
         {
             //Arrange 
-            var mockMailerService = MockRepository.GenerateMock<IMailerService>();
-            var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, matchValidatorService, mockMailerService);
-            mockMailerService.Stub(x => x.SendStats()).Return(Task.FromResult(false));
+            var mockMailerService = new Mock<IMailerService>();
+            var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, matchValidatorService, mockMailerService.Object);
+            mockMailerService.Setup(x => x.SendStats()).Returns(Task.FromResult(false));
 
             //Act
             mockButtonViewModel.EmailStatsCommand.Execute(null);
 
             //Assert
-            mockMailerService.AssertWasNotCalled(x => x.SendOKToUser());
+            mockMailerService.Verify(x => x.SendOKToUser(), Times.Never);
         }
 
         [Test]
@@ -229,75 +227,75 @@ namespace FootballManagerEF.Tests.ViewModels
         public void ButtonViewModel_WhenAutoPickButtonIsClickedAndDataGridIsInvalidSendErrorToUserIsCalled()
         {
             //Arrange 
-            var mockMatchValidatorService = MockRepository.GenerateMock<IMatchValidatorService>();
-            var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, mockMatchValidatorService, mailerService);
-            mockMatchValidatorService.Stub(x => x.DataGridIsValid()).Return(false);
+            var mockMatchValidatorService = new Mock<IMatchValidatorService>();
+            var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, mockMatchValidatorService.Object, mailerService);
+            mockMatchValidatorService.Setup(x => x.DataGridIsValid()).Returns(false);
 
             //Act
             mockButtonViewModel.AutoPickCommand.Execute(null);
 
             //Assert
-            mockMatchValidatorService.AssertWasCalled(x => x.SendErrorToUser());
+            mockMatchValidatorService.Verify(x => x.SendErrorToUser(), Times.Once);
         }
 
         [Test]
         public void ButtonViewModel_WhenEmailTeamsIsClickedAndDataGridIsCompleteSendTeamsIsCalled()
         {
             //Arrange 
-            var mockMailerService = MockRepository.GenerateMock<IMailerService>();
-            var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, matchValidatorService, mockMailerService);
-            mockMailerService.Stub(x => x.SendTeams()).Return(Task.FromResult(true));
+            var mockMailerService = new Mock<IMailerService>();
+            var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, matchValidatorService, mockMailerService.Object);
+            mockMailerService.Setup(x => x.SendTeams()).Returns(Task.FromResult(true));
 
             //Act
             mockButtonViewModel.EmailTeamsCommand.Execute(null);
 
             //Assert
-            mockMailerService.AssertWasCalled(x => x.SendTeams());
+            mockMailerService.Verify(x => x.SendTeams(), Times.Once);
         }
 
         [Test]
         public void ButtonViewModel_WhenEmailTeamsIsClickedAndDataGridIsCompleteReturnOKToUser()
         {   
             //Arrange 
-            var mockMailerService = MockRepository.GenerateMock<IMailerService>();
-            var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, matchValidatorService, mockMailerService);
-            mockMailerService.Stub(x => x.SendTeams()).Return(Task.FromResult(true));
+            var mockMailerService = new Mock<IMailerService>();
+            var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, matchValidatorService, mockMailerService.Object);
+            mockMailerService.Setup(x => x.SendTeams()).Returns(Task.FromResult(true));
 
             //Act
             mockButtonViewModel.EmailTeamsCommand.Execute(null);
 
             //Assert
-            mockMailerService.AssertWasCalled(x => x.SendOKToUser());
+            mockMailerService.Verify(x => x.SendOKToUser(), Times.Once);
         }
 
         [Test]
         public void ButtonViewModel_WhenEmailTeamsFailsNoSuccessMessageIsShown()
         {
             //Arrange
-            var mockMailerService = MockRepository.GenerateMock<IMailerService>();
-            var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, matchValidatorService, mockMailerService);
-            mockMailerService.Stub(x => x.SendTeams()).Return(Task.FromResult(false));
+            var mockMailerService = new Mock<IMailerService>();
+            var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, matchValidatorService, mockMailerService.Object);
+            mockMailerService.Setup(x => x.SendTeams()).Returns(Task.FromResult(false));
 
             //Act
             mockButtonViewModel.EmailTeamsCommand.Execute(null);
 
             //Assert
-            mockMailerService.AssertWasNotCalled(x => x.SendOKToUser());
+            mockMailerService.Verify(x => x.SendOKToUser(), Times.Never);
         }
 
         [Test]
         public void ButtonViewModel_WhenEmailTeamsIsClickedAndDataGridIsIncompleteSendErrorToUser()
         {
             //Arrange 
-            var mockMatchValidatorService = MockRepository.GenerateMock<IMatchValidatorService>();
-            var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, mockMatchValidatorService, mailerService);
-            mockMatchValidatorService.Stub(x => x.DataGridIsValid()).Return(false);
+            var mockMatchValidatorService = new Mock<IMatchValidatorService>();
+            var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, mockMatchValidatorService.Object, mailerService);
+            mockMatchValidatorService.Setup(x => x.DataGridIsValid()).Returns(false);
 
             //Act
             mockButtonViewModel.EmailTeamsCommand.Execute(null);
 
             //Assert
-            mockMatchValidatorService.AssertWasCalled(x => x.SendErrorToUser());
+            mockMatchValidatorService.Verify(x => x.SendErrorToUser(), Times.Once);
         }
     }
 }

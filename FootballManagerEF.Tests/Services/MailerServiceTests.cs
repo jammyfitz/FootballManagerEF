@@ -18,7 +18,7 @@ namespace FootballManagerEF.Tests.Services
         MailerService mailerService;
         IPlayerMatchViewModel playerMatchViewModel;
 
-        [TestFixtureSetUp]
+        [OneTimeSetUp]
         public void Init()
         {
             fakeFootballRepo = new FootballRepository();

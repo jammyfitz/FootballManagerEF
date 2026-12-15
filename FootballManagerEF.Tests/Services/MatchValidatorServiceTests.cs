@@ -18,7 +18,7 @@ namespace FootballManagerEF.Tests.Services
         FakePlayerMatchRepository fakePlayerMatchRepo;
         MatchValidatorService matchValidatorService;
 
-        [TestFixtureSetUp]
+        [OneTimeSetUp]
         public void Init()
         {
             fakeFootballRepo = new FootballRepository();
