@@ -8,6 +8,7 @@ using FootballManagerEF.Interfaces;
 using FootballManagerEF.Models;
 using FootballManagerEF.Services;
 using System.Collections.ObjectModel;
+using System.Threading.Tasks;
 
 namespace FootballManagerEF.Tests.ViewModels
 {
@@ -142,7 +143,7 @@ namespace FootballManagerEF.Tests.ViewModels
             //Arrange 
             var mockMailerService = MockRepository.GenerateMock<IMailerService>();
             var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, matchValidatorService, mockMailerService);
-            mockMailerService.Stub(x => x.SendStats()).Return(true);
+            mockMailerService.Stub(x => x.SendStats()).Return(Task.FromResult(true));
 
             //Act
             mockButtonViewModel.EmailStatsCommand.Execute(null);
@@ -157,7 +158,7 @@ namespace FootballManagerEF.Tests.ViewModels
             //Arrange 
             var mockMailerService = MockRepository.GenerateMock<IMailerService>();
             var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, matchValidatorService, mockMailerService);
-            mockMailerService.Stub(x => x.SendStats()).Return(false);
+            mockMailerService.Stub(x => x.SendStats()).Return(Task.FromResult(false));
 
             //Act
             mockButtonViewModel.EmailStatsCommand.Execute(null);
@@ -245,7 +246,7 @@ namespace FootballManagerEF.Tests.ViewModels
             //Arrange 
             var mockMailerService = MockRepository.GenerateMock<IMailerService>();
             var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, matchValidatorService, mockMailerService);
-            mockMailerService.Stub(x => x.SendTeams()).Return(true);
+            mockMailerService.Stub(x => x.SendTeams()).Return(Task.FromResult(true));
 
             //Act
             mockButtonViewModel.EmailTeamsCommand.Execute(null);
@@ -260,7 +261,7 @@ namespace FootballManagerEF.Tests.ViewModels
             //Arrange 
             var mockMailerService = MockRepository.GenerateMock<IMailerService>();
             var mockButtonViewModel = new ButtonViewModel(fakeFootballRepo, playerMatchViewModel, matchValidatorService, mockMailerService);
-            mockMailerService.Stub(x => x.SendTeams()).Return(true);
+            mockMailerService.Stub(x => x.SendTeams()).Return(Task.FromResult(true));
 
             //Act
             mockButtonViewModel.EmailTeamsCommand.Execute(null);

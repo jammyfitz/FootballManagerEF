@@ -79,7 +79,25 @@ namespace FootballManagerEF.Repositories
 
         public List<PlayerStatisticsData> GetPlayerStatisticsData()
         {
-            throw new NotImplementedException();
+            return new List<PlayerStatisticsData>
+            {
+                CreatePlayerStatisticsData("Jamie", 10, 10, 5, 50m, 2.0m, 1.0m),
+                CreatePlayerStatisticsData("Mike", 8, 10, 3, 0m, 0m, 0m)
+            };
+        }
+
+        private PlayerStatisticsData CreatePlayerStatisticsData(string playerName, int totalMatchWins, int goalsFor, int goalsAgainst, decimal winRatio, decimal avgGoalsFor, decimal avgGoalsAgainst)
+        {
+            return new PlayerStatisticsData
+            {
+                PlayerName = playerName,
+                TotalMatchWins = totalMatchWins,
+                GoalsFor = goalsFor,
+                GoalsAgainst = goalsAgainst,
+                WinRatio = winRatio,
+                AverageGoalsForPerGame = avgGoalsFor,
+                AverageGoalsAgainstPerGame = avgGoalsAgainst
+            };
         }
 
         private bool disposed = false;

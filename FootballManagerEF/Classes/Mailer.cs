@@ -150,7 +150,7 @@ namespace FootballManagerEF.Classes
         ////    }
         ////}
 
-        public async void SendEmailViaGraphApi()
+        public async Task SendEmailViaGraphApi()
         {
             var scopes = new[] { "https://graph.microsoft.com/.default" };
             var tenantId = _smtpData.SmtpAgentDutyParam1;

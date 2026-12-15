@@ -4,6 +4,7 @@ using FootballManagerEF.Models;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Input;
 
 namespace FootballManagerEF.ViewModels
@@ -54,25 +55,26 @@ namespace FootballManagerEF.ViewModels
                 _matchValidatorService.SendErrorToUser();
         }
 
-        public void EmailStatsButtonClicked()
+        public async void EmailStatsButtonClicked()
         {
-            if (_mailerService.SendStats())
+            if (await _mailerService.SendStats())
                 _mailerService.SendOKToUser();
         }
 
-        public void EmailTeamsButtonClicked()
+        public async void EmailTeamsButtonClicked()
         {
             if (_matchValidatorService.DataGridIsComplete())
-            { 
-                _mailerService.SendTeams();
-                _mailerService.SendOKToUser();
-            } else
+            {
+                if (await _mailerService.SendTeams())
+                    _mailerService.SendOKToUser();
+            }
+            else
                 _matchValidatorService.SendErrorToUser();
         }
 
-        public void EmailCancellationButtonClicked()
+        public async void EmailCancellationButtonClicked()
         {
-            if (_mailerService.SendCancellation())
+            if (await _mailerService.SendCancellation())
                 _mailerService.SendOKToUser();
         }
 

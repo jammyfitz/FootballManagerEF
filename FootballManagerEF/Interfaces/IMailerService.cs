@@ -1,10 +1,12 @@
-﻿namespace FootballManagerEF.Interfaces
+﻿using System.Threading.Tasks;
+
+namespace FootballManagerEF.Interfaces
 {
     public interface IMailerService
     {
-        bool SendStats();
-        bool SendTeams();
+        Task<bool> SendStats();
+        Task<bool> SendTeams();
         bool SendOKToUser();
-        bool SendCancellation();
+        Task<bool> SendCancellation();
     }
 }

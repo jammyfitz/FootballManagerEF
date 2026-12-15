@@ -35,7 +35,7 @@ namespace FootballManagerEF.Services
             InitialiseData(playerMatchViewModel);
         }
 
-        public bool SendStats()
+        public async Task<bool> SendStats()
         {
             _footballRepository.Refresh();
             var playerStatisticsData = _footballRepository.GetPlayerStatisticsData();
@@ -43,28 +43,27 @@ namespace FootballManagerEF.Services
             _mailHelper = new PlayerStatsMailHelper(playerStatisticsData, _config.SmtpAgentSine);
             SetupMail(_mailHelper);
 
-            ////_mailer.SendMail();
-            Task.Run(() => _mailer.SendEmailViaGraphApi());
+            await _mailer.SendEmailViaGraphApi();
 
             return true;
         }
 
-        public bool SendTeams()
+        public async Task<bool> SendTeams()
         {
             _mailHelper = new TeamsMailHelper(_playerMatchViewModel.PlayerMatches, _footballRepository, _config.SmtpAgentSine);
             SetupMail(_mailHelper);
-            ////_mailer.SendMail();
-            Task.Run(() => _mailer.SendEmailViaGraphApi());
+
+            await _mailer.SendEmailViaGraphApi();
 
             return true;
         }
 
-        public bool SendCancellation()
+        public async Task<bool> SendCancellation()
         {
             _mailHelper = new CancellationMailHelper(_playerMatchViewModel.PlayerMatches, _footballRepository, _config.SmtpAgentSine);
             SetupMail(_mailHelper);
-            ////_mailer.SendMail();
-            Task.Run(() => _mailer.SendEmailViaGraphApi());
+
+            await _mailer.SendEmailViaGraphApi();
 
             return true;
         }

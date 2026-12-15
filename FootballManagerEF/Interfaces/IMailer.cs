@@ -1,4 +1,5 @@
 ﻿using System.Net.Mail;
+using System.Threading.Tasks;
 
 namespace FootballManagerEF.Interfaces
 {
@@ -7,6 +8,6 @@ namespace FootballManagerEF.Interfaces
         IMailer CreateInstance(SmtpData smtpData, IMailHelper mailHelper);
         MailMessage CreateMail();
         bool SendMail();
-        void SendEmailViaGraphApi();
+        Task SendEmailViaGraphApi();
     }
 }

@@ -32,9 +32,9 @@ namespace FootballManagerEF.Services
             return _result;
         }
 
-        public void SendEmailViaGraphApi()
+        public Task SendEmailViaGraphApi()
         {
-            return;
+            return Task.CompletedTask;
         }
     }
 }

@@ -27,26 +27,26 @@ namespace FootballManagerEF.Tests.Services
         }
 
         [Test]
-        public void MailerService_WhenSendStatsIsCalledItReturnsTrue()
+        public async Task MailerService_WhenSendStatsIsCalledItReturnsTrue()
         {
             //Arrange 
             bool expectedValue = true;
 
             //Act
-            var result = mailerService.SendStats();
+            var result = await mailerService.SendStats();
 
             //Assert
             Assert.That(result, Is.EqualTo(expectedValue));
         }
 
         [Test]
-        public void MailerService_WhenSendTeamsIsCalledItReturnsTrue()
+        public async Task MailerService_WhenSendTeamsIsCalledItReturnsTrue()
         {
             //Arrange 
             bool expectedValue = true;
 
             //Act
-            var result = mailerService.SendTeams();
+            var result = await mailerService.SendTeams();
 
             //Assert
             Assert.That(result, Is.EqualTo(expectedValue));
