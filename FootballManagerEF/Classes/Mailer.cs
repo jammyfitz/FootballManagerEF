@@ -185,7 +185,7 @@ namespace FootballManagerEF.Classes
                     Content = _mailHelper.GetBody(),
                 },
                 ToRecipients = GetToRecipients(),
-                ////BccRecipients = GetBccRecipients(),
+                BccRecipients = GetBccRecipients(),
             };
         }
 
@@ -210,9 +210,7 @@ namespace FootballManagerEF.Classes
 
         private List<Recipient> GetToRecipients()
         {
-            return _mailHelper.GetToAddresses()
-                .Select(x => GetRecipient(x))
-                .ToList();
+            return new List<Recipient> { GetRecipient(ConfigurationManager.AppSettings["OrganiserEmail"]) };
         }
 
         public MailMessage CreateMail()
@@ -224,8 +222,12 @@ namespace FootballManagerEF.Classes
                 Body = _mailHelper.GetBody(),
             };
 
-            foreach (var address in _mailHelper.GetToAddresses())
-                mail.To.Add(address);
+            var organiserEmailAddress = ConfigurationManager.AppSettings["OrganiserEmail"];
+            mail.To.Add(organiserEmailAddress);
+
+            foreach (var address in _mailHelper.GetToAddresses()
+                .Where(x => !string.Equals(x, organiserEmailAddress, StringComparison.OrdinalIgnoreCase)))
+                mail.Bcc.Add(address);
 
             return mail;
         }

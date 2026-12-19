@@ -46,7 +46,7 @@ namespace FootballManagerEF.Helpers
             foreach (var playerStatistics in _playerStatisticsData)
                 body.AppendLine(WritePlayerStat(playerStatistics));
 
-            ////AppendAnnualStatistics(body, _playerStatisticsData, 8 );
+            ////AppendAnnualStatistics(body, _playerStatisticsData, 8);
             
             return body.ToString();
         }
@@ -54,7 +54,7 @@ namespace FootballManagerEF.Helpers
         private void AppendAnnualStatistics(StringBuilder body, List<PlayerStatisticsData> playerStatisticsData, int minimumMatchWinsForReport)
         {
             var playerStatsForAnnualReport = playerStatisticsData.Where(x => x.TotalMatchWins > minimumMatchWinsForReport);
-            body.AppendLine($"Season Winner: {playerStatsForAnnualReport.OrderByDescending(x => x.TotalMatchWins).First().PlayerName} ({playerStatsForAnnualReport.Max(x => x.TotalMatchWins)})");
+            body.AppendLine($"Season Winner: {playerStatsForAnnualReport.OrderByDescending(x => x.TotalMatchWins).ThenByDescending(x => x.WinRatio).First().PlayerName} ({playerStatsForAnnualReport.Max(x => x.TotalMatchWins)})");
             body.AppendLine($"Best Striker: {playerStatsForAnnualReport.OrderByDescending(x => x.AverageGoalsForPerGame).First().PlayerName} ({playerStatsForAnnualReport.Max(x => x.AverageGoalsForPerGame)})");
             body.AppendLine($"Best Defender: {playerStatsForAnnualReport.OrderBy(x => x.AverageGoalsAgainstPerGame).First().PlayerName} ({playerStatsForAnnualReport.Min(x => x.AverageGoalsAgainstPerGame)})");
         }
